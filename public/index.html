@@ -1,0 +1,440 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Tooling News Hub</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary: #6366f1;
+            --primary-dark: #4f46e5;
+            --secondary: #8b5cf6;
+            --background: #0f172a;
+            --surface: #1e293b;
+            --surface-light: #334155;
+            --text: #f1f5f9;
+            --text-secondary: #cbd5e1;
+            --success: #10b981;
+            --warning: #f59e0b;
+            --error: #ef4444;
+            --border: #475569;
+        }
+
+        body {
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+            background: var(--background);
+            color: var(--text);
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        header {
+            text-align: center;
+            padding: 40px 20px;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            border-radius: 20px;
+            margin-bottom: 40px;
+            box-shadow: 0 10px 40px rgba(99, 102, 241, 0.3);
+        }
+
+        h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            font-weight: 700;
+        }
+
+        .subtitle {
+            font-size: 1.1rem;
+            opacity: 0.9;
+            font-weight: 300;
+        }
+
+        .controls {
+            background: var(--surface);
+            padding: 30px;
+            border-radius: 15px;
+            margin-bottom: 30px;
+            border: 1px solid var(--border);
+        }
+
+        .control-group {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+        }
+
+        label {
+            margin-bottom: 8px;
+            font-weight: 500;
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        select {
+            padding: 12px 16px;
+            border: 2px solid var(--border);
+            border-radius: 10px;
+            background: var(--surface-light);
+            color: var(--text);
+            font-size: 1rem;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        select:hover {
+            border-color: var(--primary);
+        }
+
+        select:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.1);
+        }
+
+        button {
+            padding: 14px 28px;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            box-shadow: 0 4px 15px rgba(99, 102, 241, 0.4);
+        }
+
+        button:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 25px rgba(99, 102, 241, 0.5);
+        }
+
+        button:active:not(:disabled) {
+            transform: translateY(0);
+        }
+
+        button:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        .filter-section {
+            background: var(--surface);
+            padding: 20px;
+            border-radius: 15px;
+            margin-bottom: 30px;
+            border: 1px solid var(--border);
+        }
+
+        #articles-container {
+            display: grid;
+            gap: 25px;
+        }
+
+        .article-card {
+            background: var(--surface);
+            border-radius: 15px;
+            padding: 25px;
+            border: 1px solid var(--border);
+            transition: all 0.3s;
+        }
+
+        .article-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+            border-color: var(--primary);
+        }
+
+        .article-card.saved {
+            border-left: 4px solid var(--warning);
+        }
+
+        .article-header {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 20px;
+            align-items: center;
+        }
+
+        .category-badge {
+            padding: 6px 14px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .category-badge.all-tools { background: #6366f1; color: white; }
+        .category-badge.claude-code { background: #8b5cf6; color: white; }
+        .category-badge.github-cli { background: #ec4899; color: white; }
+        .category-badge.copilot { background: #06b6d4; color: white; }
+        .category-badge.cursor { background: #10b981; color: white; }
+        .category-badge.openai-api { background: #f59e0b; color: white; }
+        .category-badge.anthropic-api { background: #6366f1; color: white; }
+        .category-badge.langchain { background: #84cc16; color: white; }
+        .category-badge.huggingface { background: #eab308; color: white; }
+        .category-badge.jupyter { background: #f97316; color: white; }
+        .category-badge.vscode-extensions { background: #3b82f6; color: white; }
+
+        .tone-badge {
+            padding: 6px 14px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            background: var(--surface-light);
+            color: var(--text-secondary);
+        }
+
+        .timestamp {
+            margin-left: auto;
+            color: var(--text-secondary);
+            font-size: 0.85rem;
+        }
+
+        .article-content {
+            color: var(--text-secondary);
+            line-height: 1.8;
+            margin-bottom: 20px;
+        }
+
+        .article-content p {
+            margin-bottom: 12px;
+        }
+
+        .article-actions {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            padding-top: 20px;
+            border-top: 1px solid var(--border);
+        }
+
+        .article-image {
+            width: 100%;
+            height: 200px;
+            object-fit: cover;
+            display: block;
+        }
+
+        .article-title {
+            font-size: 1.4rem;
+            font-weight: 700;
+            color: var(--text);
+            margin-bottom: 10px;
+            line-height: 1.3;
+        }
+
+        .article-author {
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+            font-style: italic;
+            margin-bottom: 10px;
+        }
+
+        .article-description {
+            color: var(--text-secondary);
+            line-height: 1.6;
+            margin-bottom: 10px;
+        }
+
+        .article-actions a {
+            text-decoration: none;
+            color: white;
+        }
+
+        .btn-action {
+            padding: 8px 16px;
+            background: var(--surface-light);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            font-size: 0.9rem;
+            cursor: pointer;
+            transition: all 0.3s;
+            box-shadow: none;
+        }
+
+        .btn-action:hover {
+            background: var(--primary);
+            border-color: var(--primary);
+            transform: translateY(-1px);
+        }
+
+        .btn-action.active {
+            background: var(--warning);
+            border-color: var(--warning);
+            color: white;
+        }
+
+        .btn-action.delete:hover {
+            background: var(--error);
+            border-color: var(--error);
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: var(--text-secondary);
+        }
+
+        .empty-state h3 {
+            font-size: 1.5rem;
+            margin-bottom: 10px;
+            color: var(--text);
+        }
+
+        #loading {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(15, 23, 42, 0.8);
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            backdrop-filter: blur(5px);
+        }
+
+        .spinner {
+            width: 50px;
+            height: 50px;
+            border: 4px solid var(--surface);
+            border-top-color: var(--primary);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        .notification {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            padding: 16px 24px;
+            border-radius: 10px;
+            color: white;
+            font-weight: 500;
+            opacity: 0;
+            transform: translateY(20px);
+            transition: all 0.3s;
+            z-index: 1000;
+            max-width: 400px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3);
+        }
+
+        .notification.show {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .notification.success { background: var(--success); }
+        .notification.error { background: var(--error); }
+        .notification.info { background: var(--primary); }
+
+        @media (max-width: 768px) {
+            h1 { font-size: 2rem; }
+            .control-group { grid-template-columns: 1fr; }
+            .article-actions { flex-direction: column; }
+            .btn-action { width: 100%; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🤖 AI Tooling News Hub</h1>
+            <p class="subtitle">Stay updated on the latest AI developer tools & platforms</p>
+        </header>
+
+        <div class="controls">
+            <div class="control-group">
+                <div class="form-group">
+                    <label for="category-select">AI Tool/Platform</label>
+                    <select id="category-select">
+                        <option value="all-tools">All Tools</option>
+                        <option value="claude-code">Claude Code</option>
+                        <option value="github-cli">GitHub CLI</option>
+                        <option value="copilot">GitHub Copilot</option>
+                        <option value="cursor">Cursor IDE</option>
+                        <option value="openai-api">OpenAI API</option>
+                        <option value="anthropic-api">Anthropic API</option>
+                        <option value="langchain">LangChain</option>
+                        <option value="huggingface">HuggingFace Tools</option>
+                        <option value="jupyter">Jupyter AI</option>
+                        <option value="vscode-extensions">VS Code AI Extensions</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="tone-select">Article Tone</label>
+                    <select id="tone-select">
+                        <option value="all-news">All News</option>
+                        <option value="technical">Technical</option>
+                        <option value="beginner-friendly">Beginner Friendly</option>
+                        <option value="enthusiastic">Enthusiastic</option>
+                        <option value="analytical">Analytical</option>
+                        <option value="tutorial-style">Tutorial Style</option>
+                    </select>
+                </div>
+            </div>
+
+            <button id="generate-btn">🔍 Fetch AI Tool News</button>
+        </div>
+
+        <div class="filter-section">
+            <div class="form-group">
+                <label for="category-filter">Filter by Tool</label>
+                <select id="category-filter">
+                    <option value="all">All Tools</option>
+                    <option value="claude-code">Claude Code</option>
+                    <option value="github-cli">GitHub CLI</option>
+                    <option value="copilot">GitHub Copilot</option>
+                    <option value="cursor">Cursor IDE</option>
+                    <option value="openai-api">OpenAI API</option>
+                    <option value="anthropic-api">Anthropic API</option>
+                    <option value="langchain">LangChain</option>
+                    <option value="huggingface">HuggingFace Tools</option>
+                    <option value="jupyter">Jupyter AI</option>
+                    <option value="vscode-extensions">VS Code AI Extensions</option>
+                </select>
+            </div>
+        </div>
+
+        <div id="articles-container">
+            <div class="empty-state">
+                <h3>No articles yet</h3>
+                <p>Generate your first AI tooling news article!</p>
+            </div>
+        </div>
+    </div>
+
+    <div id="loading">
+        <div class="spinner"></div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
